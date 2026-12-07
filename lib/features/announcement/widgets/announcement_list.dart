@@ -20,9 +20,9 @@ class AnnouncementList extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = announcements[index];
         return AnnouncementItem(
-          senderName: item['senderName'] ?? '',
-          message: item['message'] ?? '',
-          timestamp: item['timestamp'] ?? '',
+          senderName: item['senderName']?.toString() ?? '',
+          message: item['message']?.toString() ?? '',
+          timestamp: item['timestamp']?.toString() ?? '',
         );
       },
     );

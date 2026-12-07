@@ -33,12 +33,11 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
   @override
   void initState() {
     super.initState();
+    _isConnected = _socketService.isConnected;
     _connectSocket();
   }
 
   void _connectSocket() {
-    setState(() => _isConnected = _socketService.isConnected);
-
     _socketService.connect(
       serverUrl: _serverUrl,
       onAnnouncementReceived: (data) async {
@@ -47,8 +46,8 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
           _announcements.insert(0, data);
         });
 
-        final senderName = data['senderName'] ?? 'Unknown';
-        final message = data['message'] ?? '';
+        final senderName = data['senderName']?.toString() ?? 'Unknown';
+        final message = data['message']?.toString() ?? '';
 
         await NotificationService().showNotification(
           title: 'Pengumuman dari $senderName',
@@ -67,6 +66,8 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
   }
 
   void _sendAnnouncement() {
+    if (!_isConnected) return;
+
     final message = _messageController.text.trim();
     if (message.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -80,6 +81,8 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
       message: message,
     );
 
+    // Catatan: Hapus blok setState di bawah jika server memakai io.emit()
+    // (broadcast ke semua client termasuk pengirim) agar pesan tidak dobel.
     setState(() {
       _announcements.insert(0, {
         'senderName': widget.userName,
@@ -93,6 +96,7 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
 
   @override
   void dispose() {
+    _socketService.disconnect();
     _messageController.dispose();
     super.dispose();
   }
