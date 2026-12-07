@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'pages/login_page.dart';
+import 'package:realtime_local_notif/features/auth/pages/login_page.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

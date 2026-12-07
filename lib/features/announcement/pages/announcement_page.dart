@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:realtime_local_notif/core/enums/user_role.dart';
+import 'package:realtime_local_notif/features/announcement/widgets/announcement_form.dart';
+import 'package:realtime_local_notif/features/announcement/widgets/announcement_list.dart';
+import 'package:realtime_local_notif/features/announcement/widgets/connection_status_banner.dart';
+// import 'package:realtime_local_notif/features/auth/pages/login_page.dart';
 import 'package:realtime_local_notif/services/notification_service.dart';
 import 'package:realtime_local_notif/services/socket_service.dart';
-import '../widgets/announcement_form.dart';
-import '../widgets/announcement_list.dart';
-import '../widgets/connection_status_banner.dart';
-import '../widgets/receiver_info_banner.dart';
 
 class AnnouncementPage extends StatefulWidget {
   final String userName;
@@ -24,7 +24,7 @@ class AnnouncementPage extends StatefulWidget {
 class _AnnouncementPageState extends State<AnnouncementPage> {
   final SocketService _socketService = SocketService();
   final TextEditingController _messageController = TextEditingController();
-  final List> _announcements = [];
+  final List<Map<String, dynamic>> _announcements = [];
 
   bool _isConnected = false;
   static const String _serverUrl =
@@ -33,11 +33,12 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
   @override
   void initState() {
     super.initState();
-    _isConnected = _socketService.isConnected;
     _connectSocket();
   }
 
   void _connectSocket() {
+    setState(() => _isConnected = _socketService.isConnected);
+
     _socketService.connect(
       serverUrl: _serverUrl,
       onAnnouncementReceived: (data) async {
@@ -46,8 +47,8 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
           _announcements.insert(0, data);
         });
 
-        final senderName = data['senderName']?.toString() ?? 'Unknown';
-        final message = data['message']?.toString() ?? '';
+        final senderName = data['senderName'] ?? 'Unknown';
+        final message = data['message'] ?? '';
 
         await NotificationService().showNotification(
           title: 'Pengumuman dari $senderName',
@@ -66,8 +67,6 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
   }
 
   void _sendAnnouncement() {
-    if (!_isConnected) return;
-
     final message = _messageController.text.trim();
     if (message.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -81,8 +80,6 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
       message: message,
     );
 
-    // Catatan: Hapus blok setState di bawah jika server memakai io.emit()
-    // (broadcast ke semua client termasuk pengirim) agar pesan tidak dobel.
     setState(() {
       _announcements.insert(0, {
         'senderName': widget.userName,
@@ -96,7 +93,6 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
 
   @override
   void dispose() {
-    _socketService.disconnect();
     _messageController.dispose();
     super.dispose();
   }
@@ -121,14 +117,12 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
       body: Column(
         children: [
           ConnectionStatusBanner(isConnected: _isConnected),
-          if (isSender)
-            AnnouncementForm(
-              messageController: _messageController,
-              isConnected: _isConnected,
-              onSend: _sendAnnouncement,
-            )
-          else
-            const ReceiverInfoBanner(),
+          AnnouncementFormSection(
+            isSender: isSender,
+            isConnected: _isConnected,
+            messageController: _messageController,
+            onSend: _sendAnnouncement,
+          ),
           const Divider(),
           const Padding(
             padding: EdgeInsets.all(8.0),
@@ -141,7 +135,7 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
             ),
           ),
           Expanded(
-            child: AnnouncementList(announcements: _announcements),
+            child: AnnouncementListSection(announcements: _announcements),
           ),
         ],
       ),

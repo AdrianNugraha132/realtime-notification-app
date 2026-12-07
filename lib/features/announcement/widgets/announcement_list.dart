@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
-import 'announcement_item.dart';
 
-class AnnouncementList extends StatelessWidget {
-  final List> announcements;
+class AnnouncementListSection extends StatelessWidget {
+  final List<Map<String, dynamic>> announcements;
 
-  const AnnouncementList({
-    super.key,
-    required this.announcements,
-  });
+  const AnnouncementListSection({super.key, required this.announcements});
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +15,18 @@ class AnnouncementList extends StatelessWidget {
       itemCount: announcements.length,
       itemBuilder: (context, index) {
         final item = announcements[index];
-        return AnnouncementItem(
-          senderName: item['senderName']?.toString() ?? '',
-          message: item['message']?.toString() ?? '',
-          timestamp: item['timestamp']?.toString() ?? '',
+        final senderName = item['senderName'] ?? '';
+        final message = item['message'] ?? '';
+        final timestamp = item['timestamp'] ?? '';
+
+        return ListTile(
+          leading: const Icon(Icons.notifications),
+          title: Text(message),
+          subtitle: Text(
+            'Dari: $senderName\n$timestamp',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         );
       },
     );

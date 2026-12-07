@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:realtime_local_notif/pages/announcement_page.dart';
+import 'package:realtime_local_notif/features/announcement/pages/announcement_page.dart';
 import '../../../core/enums/user_role.dart';
 // import '../../announcement/pages/announcement_page.dart';
 import '../widgets/login_form.dart';
