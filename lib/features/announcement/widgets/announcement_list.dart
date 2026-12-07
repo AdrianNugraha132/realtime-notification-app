@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:realtime_local_notif/features/announcement/providers/announcement_provider.dart';
 
 class AnnouncementListSection extends StatelessWidget {
-  final List<Map<String, dynamic>> announcements;
-
-  const AnnouncementListSection({super.key, required this.announcements});
+  const AnnouncementListSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final announcements = context.watch<AnnouncementProvider>().announcements;
+
     if (announcements.isEmpty) {
       return const Center(child: Text('Belum ada pengumuman.'));
     }

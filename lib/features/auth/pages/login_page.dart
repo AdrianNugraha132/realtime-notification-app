@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:realtime_local_notif/features/announcement/pages/announcement_page.dart';
 import '../../../core/enums/user_role.dart';
-// import '../../announcement/pages/announcement_page.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/login_form.dart';
 
 class LoginPage extends StatefulWidget {
@@ -13,7 +14,6 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController _nameController = TextEditingController();
-  UserRole _role = UserRole.sender;
 
   @override
   void dispose() {
@@ -22,31 +22,38 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _goToAnnouncementPage() {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) {
+    final authProvider = context.read<AuthProvider>();
+    final success = authProvider.login(_nameController.text);
+
+    if (!success) {
+      final errorMessage =
+          authProvider.errorMessage ?? 'Nama tidak boleh kosong';
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Nama tidak boleh kosong')));
+      ).showSnackBar(SnackBar(content: Text(errorMessage)));
       return;
     }
 
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => AnnouncementPage(userName: name, role: _role),
-      ),
+      MaterialPageRoute(builder: (_) => const AnnouncementPage()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final selectedRole = context.select<AuthProvider, UserRole>(
+      (auth) => auth.role,
+    );
+
     return Scaffold(
       appBar: AppBar(title: const Text('Login Sederhana')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: LoginForm(
           nameController: _nameController,
-          selectedRole: _role,
-          onRoleChanged: (newRole) => setState(() => _role = newRole),
+          selectedRole: selectedRole,
+          onRoleChanged: (newRole) =>
+              context.read<AuthProvider>().setRole(newRole),
           onSubmit: _goToAnnouncementPage,
         ),
       ),

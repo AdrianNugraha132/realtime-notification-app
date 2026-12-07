@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:realtime_local_notif/features/announcement/providers/announcement_provider.dart';
+import 'package:realtime_local_notif/features/auth/providers/auth_provider.dart';
 
 class AnnouncementFormSection extends StatelessWidget {
-  final bool isSender;
-  final bool isConnected;
   final TextEditingController messageController;
   final VoidCallback onSend;
 
   const AnnouncementFormSection({
     super.key,
-    required this.isSender,
-    required this.isConnected,
     required this.messageController,
     required this.onSend,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isSender = context.select<AuthProvider, bool>(
+      (auth) => auth.isSender,
+    );
+    final isConnected = context.select<AnnouncementProvider, bool>(
+      (provider) => provider.isConnected,
+    );
+
     if (!isSender) {
       return const Padding(
         padding: EdgeInsets.all(8.0),

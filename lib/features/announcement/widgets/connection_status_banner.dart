@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:realtime_local_notif/features/announcement/providers/announcement_provider.dart';
 
 class ConnectionStatusBanner extends StatelessWidget {
-  final bool isConnected;
-
-  const ConnectionStatusBanner({super.key, required this.isConnected});
+  const ConnectionStatusBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isConnected = context.select<AnnouncementProvider, bool>(
+      (provider) => provider.isConnected,
+    );
+
     return Container(
       color: isConnected ? Colors.green.shade100 : Colors.red.shade100,
       padding: const EdgeInsets.all(8.0),
