@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:realtime_local_notif/core/enums/user_role.dart';
 import 'package:realtime_local_notif/services/notification_service.dart';
 import 'package:realtime_local_notif/services/socket_service.dart';
-import 'login_page.dart';
+import '../widgets/announcement_form.dart';
+import '../widgets/announcement_list.dart';
+import '../widgets/connection_status_banner.dart';
+import '../widgets/receiver_info_banner.dart';
 
 class AnnouncementPage extends StatefulWidget {
   final String userName;
@@ -20,7 +24,7 @@ class AnnouncementPage extends StatefulWidget {
 class _AnnouncementPageState extends State<AnnouncementPage> {
   final SocketService _socketService = SocketService();
   final TextEditingController _messageController = TextEditingController();
-  final List<Map<String, dynamic>> _announcements = [];
+  final List> _announcements = [];
 
   bool _isConnected = false;
   static const String _serverUrl =
@@ -38,6 +42,7 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
     _socketService.connect(
       serverUrl: _serverUrl,
       onAnnouncementReceived: (data) async {
+        if (!mounted) return;
         setState(() {
           _announcements.insert(0, data);
         });
@@ -51,9 +56,11 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
         );
       },
       onConnected: () {
+        if (!mounted) return;
         setState(() => _isConnected = true);
       },
       onDisconnected: () {
+        if (!mounted) return;
         setState(() => _isConnected = false);
       },
     );
@@ -109,67 +116,15 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
       ),
       body: Column(
         children: [
-          Container(
-            color: _isConnected ? Colors.green.shade100 : Colors.red.shade100,
-            padding: const EdgeInsets.all(8.0),
-            width: double.infinity,
-            child: Row(
-              children: [
-                Icon(
-                  _isConnected ? Icons.check_circle : Icons.error,
-                  color: _isConnected ? Colors.green : Colors.red,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  _isConnected
-                      ? 'Terhubung ke server'
-                      : 'Tidak terhubung ke server',
-                ),
-              ],
-            ),
-          ),
+          ConnectionStatusBanner(isConnected: _isConnected),
           if (isSender)
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                children: [
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Kirim Pengumuman:',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _messageController,
-                    decoration: const InputDecoration(
-                      labelText: 'Tulis pengumuman...',
-                      border: OutlineInputBorder(),
-                    ),
-                    minLines: 1,
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: _isConnected ? _sendAnnouncement : null,
-                      icon: const Icon(Icons.send),
-                      label: const Text('Kirim Pengumuman'),
-                    ),
-                  ),
-                ],
-              ),
+            AnnouncementForm(
+              messageController: _messageController,
+              isConnected: _isConnected,
+              onSend: _sendAnnouncement,
             )
           else
-            const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Text(
-                'Mode Penerima: Anda akan menerima notifikasi ketika ada pengumuman baru.',
-                style: TextStyle(fontStyle: FontStyle.italic),
-              ),
-            ),
+            const ReceiverInfoBanner(),
           const Divider(),
           const Padding(
             padding: EdgeInsets.all(8.0),
@@ -182,27 +137,7 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
             ),
           ),
           Expanded(
-            child: _announcements.isEmpty
-                ? const Center(child: Text('Belum ada pengumuman.'))
-                : ListView.builder(
-                    itemCount: _announcements.length,
-                    itemBuilder: (context, index) {
-                      final item = _announcements[index];
-                      final senderName = item['senderName'] ?? '';
-                      final message = item['message'] ?? '';
-                      final timestamp = item['timestamp'] ?? '';
-
-                      return ListTile(
-                        leading: const Icon(Icons.notifications),
-                        title: Text(message),
-                        subtitle: Text(
-                          'Dari: $senderName\n$timestamp',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      );
-                    },
-                  ),
+            child: AnnouncementList(announcements: _announcements),
           ),
         ],
       ),
